@@ -22,7 +22,7 @@ class APIMethod(CourierBase):
     """
 
     logger = None
-    standardResponseGenerator = APIResponseGenerator()
+    default_response_generator = APIResponseGenerator()
 
     def __init__(self, ancestor_params=None):
         """
@@ -62,7 +62,7 @@ class APIMethod(CourierBase):
 
     @staticmethod
     def public(http_method, api_schema=None, requires_auth=True, authenticator=None,
-               response_generator=standardResponseGenerator, **add_params):
+               response_generator=default_response_generator, **add_params):
         def inner_public(api_method):
             """
                 A decorator method which adds a '_public' attribute to the function.  This helps us to determine
@@ -84,7 +84,6 @@ class APIMethod(CourierBase):
                         # we have to do this because angular will automatically strip DELETE HTTP
                         # calls of content-type headers since a delete method has no message body
                         content_type = environ["CONTENT_TYPE"] if request_method != "DELETE" else None
-                        raw_params = APIMethod._parse_params(environ["QUERY_STRING"], False)
                         params = APIMethod._parse_params(environ["QUERY_STRING"])
                         new_signature = None
                         post_params = {}
@@ -98,10 +97,10 @@ class APIMethod(CourierBase):
                             else:
                                 post_params = APIMethod._parse_params(post_params_raw, False)
                         params.update(post_params)
-                        user_request = False
-                        if requires_auth and authenticator:
-                            (user_request, new_signature, credentials) = authenticator.check_auth(
-                                api_obj, raw_params, params, environ, user_request)
+                        if requires_auth:
+                            auth = authenticator if authenticator is not None else api_obj.get_default_auth()
+                            if auth:
+                                (new_signature, credentials) = authenticator.check_auth(api_obj, environ)
                         params.update(kwargs)
                         for param in params:
                             if type(params[param]) == str:
@@ -111,8 +110,8 @@ class APIMethod(CourierBase):
                                     params[param] = unicode(params[param])
                         params = api_obj.validate_schema(api_obj, api_schema, params, request_method)
                         request = {"params": params}
-                        request.update(api_obj.process_acl(api_obj.user_token, params, user_request, **add_params))
-                        output = response_generator.generate_response(api_obj.outbound(api_obj, api_obj._cleanup(
+                        request.update(api_obj.process_acl(api_obj.user_token, params, **add_params))
+                        output = response_generator.generate_response(api_obj.outbound(api_obj, api_obj.cleanup(
                             api_method, **api_obj.inbound(api_obj, request))), new_signature)
                     except ValueError as e:
                         status = "400 Bad Request"
@@ -152,7 +151,7 @@ class APIMethod(CourierBase):
         return methods
 
     @staticmethod
-    def _cleanup(func, **func_params):
+    def cleanup(func, **func_params):
         result = func(**func_params)
         return result
 
@@ -181,7 +180,11 @@ class APIMethod(CourierBase):
         return params
 
     @staticmethod
-    def process_acl(user_token, params, user_request, **add_params):
+    def get_default_auth():
+        return None
+
+    @staticmethod
+    def process_acl(user_token, params, **add_params):
         return {}
 
     @staticmethod
