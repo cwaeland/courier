@@ -100,7 +100,8 @@ class APIMethod(CourierBase):
                         if requires_auth:
                             auth = authenticator if authenticator is not None else api_obj.get_default_auth()
                             if auth:
-                                (new_signature, credentials) = authenticator.check_auth(api_obj, environ)
+                                CourierBase.get_logger().error(auth)
+                                (new_signature, credentials) = auth.check_auth(api_obj, environ)
                         params.update(kwargs)
                         for param in params:
                             if type(params[param]) == str:
