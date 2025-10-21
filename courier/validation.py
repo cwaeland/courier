@@ -1,11 +1,11 @@
 import re
-import urllib
+import urllib.parse
 
 from voluptuous import Invalid
 
 
 def Email(value):
-    value = urllib.unquote(value)
+    value = urllib.parse.unquote(value)
     if not re.match(r'[^@]+@[^@]+\.[^@]+', value):
         raise Invalid('Invalid')
     return str(value)

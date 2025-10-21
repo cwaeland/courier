@@ -6,7 +6,7 @@ import json
 
 from selector import Selector
 from courier.routing.api_method import APIMethod
-from courier_base import CourierBase
+from courier.courier_base import CourierBase
 
 
 class Courier(CourierBase):
@@ -76,7 +76,7 @@ class Courier(CourierBase):
             methods = []
             if pattern not in output:
                 output[pattern] = []
-            for method, value in mapping[1].iteritems():
+            for method, value in mapping[1].items():
                 function_name = None
                 class_name = None
                 try:
@@ -84,7 +84,7 @@ class Courier(CourierBase):
                 except Exception:
                     pass
                 try:
-                    class_name = str(value.im_class.__module__)
+                    class_name = str(value.__self__.__class__.__module__)
                 except Exception:
                     pass
                 location = class_name if class_name is not None else function_name

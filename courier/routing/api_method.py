@@ -1,6 +1,6 @@
 import re
 import json
-import urllib
+import urllib.parse
 import types
 import inspect
 import datetime
@@ -108,7 +108,7 @@ class APIMethod(CourierBase):
                                 if params[param].isdigit():
                                     params[param] = int(params[param])
                                 else:
-                                    params[param] = unicode(params[param])
+                                    params[param] = str(params[param])
                         params = api_obj.validate_schema(api_obj, api_schema, params, request_method)
                         request = {"params": params}
                         request.update(api_obj.process_acl(api_obj.user_token, params, **add_params))
@@ -175,7 +175,7 @@ class APIMethod(CourierBase):
                 keyval = param.split("=")
                 if len(keyval) == 2:
                     if decode:
-                        params[keyval[0]] = urllib.unquote_plus(keyval[1])
+                        params[keyval[0]] = urllib.parse.unquote_plus(keyval[1])
                     else:
                         params[keyval[0]] = keyval[1]
         return params
@@ -222,7 +222,7 @@ class APIMethod(CourierBase):
             @rtype: str
             @return: The name in camel case.
         """
-        if not isinstance(name, basestring):
+        if not isinstance(name, str):
             name = str(name)
         name_parts = name.split("_")
         transformed_name = name_parts[0]
