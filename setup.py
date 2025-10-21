@@ -5,7 +5,7 @@ except ImportError:
 
 setup(
     name='Courier',
-    version='0.3.0',
+    version='0.3.1',
     author='Cameron Waeland',
     author_email='cameron@waeland.com',
     packages=find_packages(),

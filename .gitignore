@@ -61,3 +61,18 @@ target/
 # IntelliJ
 *.iml
 .idea/
+
+# pytest
+.pytest_cache/
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Virtual environments
+venv/
+.venv/
+ENV/
