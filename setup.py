@@ -5,7 +5,7 @@ except ImportError:
 
 setup(
     name='Courier',
-    version='0.2.1',
+    version='0.3.0',
     author='Cameron Waeland',
     author_email='cameron@waeland.com',
     packages=find_packages(),
@@ -28,7 +28,7 @@ setup(
         'Operating System :: OS Independent',
     ],
     install_requires=[
-        "selector==0.10.1",
+        "werkzeug>=3.0.0",
         "voluptuous>=0.15.2",
         "itsdangerous>=2.2.0"
     ]
