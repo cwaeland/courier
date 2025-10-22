@@ -29,7 +29,7 @@ setup(
     ],
     install_requires=[
         "werkzeug>=3.0.0",
-        "voluptuous>=0.15.2",
+        "voluptuous>=0.14.2",
         "itsdangerous>=2.2.0"
     ]
 )
